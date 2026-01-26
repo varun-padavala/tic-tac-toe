@@ -1,55 +1,70 @@
-const slots = document.querySelectorAll(".slot");
-const turnText = document.getElementById("turn");
-let turn = "X";
-const wins = [
-  [0,1,2],
-  [3,4,5],
-  [6,7,8],
-  [0,3,6],
-  [1,4,7],
-  [2,5,8],
-  [0,4,8],
-  [2,4,6]
-];
-turnText.textContent = "Turn: X";
-function checkWin(player) {
-    for (let combo of wins) {
-        if (combo.every(i => slots[i].textContent === player)) {
-            return combo;
-        }
+const boxes = document.querySelectorAll(".slot");
+const msg = document.getElementById("turn");
+
+let player = "X";
+msg.textContent = "Turn: X";
+
+function winCheck(p) {
+  if (boxes[0].textContent===p && boxes[1].textContent===p && boxes[2].textContent===p) return [0,1,2];
+  if (boxes[3].textContent===p && boxes[4].textContent===p && boxes[5].textContent===p) return [3,4,5];
+  if (boxes[6].textContent===p && boxes[7].textContent===p && boxes[8].textContent===p) return [6,7,8];
+
+  if (boxes[0].textContent===p && boxes[3].textContent===p && boxes[6].textContent===p) return [0,3,6];
+  if (boxes[1].textContent===p && boxes[4].textContent===p && boxes[7].textContent===p) return [1,4,7];
+  if (boxes[2].textContent===p && boxes[5].textContent===p && boxes[8].textContent===p) return [2,5,8];
+
+  if (boxes[0].textContent===p && boxes[4].textContent===p && boxes[8].textContent===p) return [0,4,8];
+  if (boxes[2].textContent===p && boxes[4].textContent===p && boxes[6].textContent===p) return [2,4,6];
+
+  return null;
+}
+
+
+boxes.forEach((box) => {
+  box.addEventListener("click", () => {
+    if (box.textContent !== "") return;
+
+    box.textContent = player;
+    box.disabled = true;
+
+    const winLine = winCheck(player);
+
+
+    if (winLine) {
+      msg.textContent = player + " WON 🎉";
+
+      winLine.forEach((i) => {
+        boxes[i].classList.add("win");
+      });
+
+      boxes.forEach((b) => b.disabled = true);
+      return;
     }
-    return null;
-}
 
-slots.forEach(slot => {
-    slot.addEventListener("click", () => {
-        if (slot.textContent !== "") return;
-        slot.textContent = turn;
-        slot.disabled = true;
-        const winningCombo = checkWin(turn);
 
-if (winningCombo) {
-    turnText.textContent = `${turn} WON 🎉`;
-
-    winningCombo.forEach(i => {
-        slots[i].classList.add("win");
+    let full = true;
+    boxes.forEach((b) => {
+      if (b.textContent === "") full = false;
     });
 
-    slots.forEach(s => s.disabled = true);
-    return;
-}
+    if (full) {
+      msg.textContent = "DRAW 😐";
+      return;
+    }
 
-        turn = turn === "X" ? "O" : "X";
-        turnText.textContent = `Turn: ${turn}`;
-    });
+    player = player === "X" ? "O" : "X";
+    msg.textContent = "Turn: " + player;
+  });
 });
-function reset() {
-    slots.forEach(slot => {
-        slot.textContent = "";
-        slot.disabled = false;
-        slot.classList.remove("win");
-    });
 
-    turn = "X";
-    turnText.textContent = "Turn: X";
+
+function reset() {
+  boxes.forEach((box) => {
+    box.textContent = "";
+    box.disabled = false;
+    box.classList.remove("win");
+  });
+
+  player = "X";
+  msg.textContent = "Turn: X";
 }
